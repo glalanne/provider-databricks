@@ -1,4 +1,4 @@
-package group_member
+package common
 
 import (
 	"testing"
@@ -9,11 +9,11 @@ import (
 func TestDropComputedProviderConfigDiff(t *testing.T) {
 	state := &terraform.InstanceState{ID: "84349292178449|5895513711777485"}
 
-	t.Run("computed provider_config on an existing member is dropped", func(t *testing.T) {
+	t.Run("computed provider_config on an existing resource is dropped", func(t *testing.T) {
 		diff := &terraform.InstanceDiff{Attributes: map[string]*terraform.ResourceAttrDiff{
 			"provider_config.#": {NewComputed: true},
 		}}
-		got, err := dropComputedProviderConfigDiff(diff, state, nil)
+		got, err := DropComputedProviderConfigDiff(diff, state, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -28,7 +28,7 @@ func TestDropComputedProviderConfigDiff(t *testing.T) {
 			"provider_config.0.workspace_id": {Old: "1", New: "2", RequiresNew: true},
 			"member_id":                      {Old: "1", New: "2", RequiresNew: true},
 		}}
-		got, _ := dropComputedProviderConfigDiff(diff, state, nil)
+		got, _ := DropComputedProviderConfigDiff(diff, state, nil)
 		if _, ok := got.Attributes["provider_config.#"]; ok {
 			t.Fatal("provider_config.# should be dropped")
 		}
@@ -41,11 +41,11 @@ func TestDropComputedProviderConfigDiff(t *testing.T) {
 
 	t.Run("create and destroy are untouched", func(t *testing.T) {
 		create := &terraform.InstanceDiff{Attributes: map[string]*terraform.ResourceAttrDiff{"provider_config.#": {NewComputed: true}}}
-		if got, _ := dropComputedProviderConfigDiff(create, &terraform.InstanceState{}, nil); len(got.Attributes) != 1 {
+		if got, _ := DropComputedProviderConfigDiff(create, &terraform.InstanceState{}, nil); len(got.Attributes) != 1 {
 			t.Fatal("a create diff must be kept")
 		}
 		destroy := &terraform.InstanceDiff{Destroy: true, Attributes: map[string]*terraform.ResourceAttrDiff{"provider_config.#": {NewComputed: true}}}
-		if got, _ := dropComputedProviderConfigDiff(destroy, state, nil); len(got.Attributes) != 1 {
+		if got, _ := DropComputedProviderConfigDiff(destroy, state, nil); len(got.Attributes) != 1 {
 			t.Fatal("a destroy diff must be kept")
 		}
 	})
