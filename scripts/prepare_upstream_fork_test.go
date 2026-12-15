@@ -11,7 +11,7 @@ import (
 
 func runGit(t *testing.T, args ...string) string {
 	t.Helper()
-	cmd := exec.Command("git", args...)
+	cmd := exec.CommandContext(t.Context(), "git", args...)
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("git %v: %v\n%s", args, err, out)
@@ -34,7 +34,7 @@ func TestCheckProviderUpdate(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.tag+"_"+tt.current, func(t *testing.T) {
 			output := filepath.Join(t.TempDir(), "output")
-			cmd := exec.Command("bash", "check-provider-update.sh", tt.tag, tt.current)
+			cmd := exec.CommandContext(t.Context(), "bash", "check-provider-update.sh", tt.tag, tt.current)
 			cmd.Env = append(os.Environ(), "GITHUB_OUTPUT="+output)
 			log, err := cmd.CombinedOutput()
 			if (err == nil) != (tt.update != "") {
@@ -84,7 +84,7 @@ func TestPrepareUpstreamFork(t *testing.T) {
 		if err := os.WriteFile(output, nil, 0o600); err != nil {
 			t.Fatal(err)
 		}
-		cmd := exec.Command("bash", "prepare-upstream-fork.sh", work, upstream, tag, template)
+		cmd := exec.CommandContext(t.Context(), "bash", "prepare-upstream-fork.sh", work, upstream, tag, template)
 		cmd.Env = append(os.Environ(), "GITHUB_OUTPUT="+output)
 		log, err := cmd.CombinedOutput()
 		if (err == nil) != wantSuccess {
@@ -99,7 +99,7 @@ func TestPrepareUpstreamFork(t *testing.T) {
 
 	got := prepare("v1.2.3", true)
 	sha := runGit(t, "-C", work, "rev-parse", "HEAD")
-	dateCmd := exec.Command("git", "-C", work, "show", "-s", "--date=format-local:%Y%m%d%H%M%S", "--format=%cd", "HEAD")
+	dateCmd := exec.CommandContext(t.Context(), "git", "-C", work, "show", "-s", "--date=format-local:%Y%m%d%H%M%S", "--format=%cd", "HEAD")
 	dateCmd.Env = append(os.Environ(), "TZ=UTC")
 	date, err := dateCmd.Output()
 	if err != nil {
