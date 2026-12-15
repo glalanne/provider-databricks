@@ -9,15 +9,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
-// IdentifierArgumentExternalName is an external-name configuration for
-// plugin framework resources whose only identifier is the computed attribute
-// field and which have no "id" attribute. The external name is the value of
-// field. Because upjet only reaches the Terraform prior state through
-// SetIdentifierArgumentFn when there is no "id", it also writes the external
-// name back to field; without that, Read runs with no identifier and the state
-// comes back empty.
-func IdentifierArgumentExternalName(field string) config.ExternalName {
-	en := config.NewExternalNameFrom(
+// IdentifierFieldExternalName is an external-name configuration for plugin
+// framework resources whose identifier is a field other than "id".
+func IdentifierFieldExternalName(field string) config.ExternalName {
+	return config.NewExternalNameFrom(
 		config.IdentifierFromProvider,
 		config.WithSetIdentifierArgumentsFn(func(_ config.SetIdentifierArgumentsFn, base map[string]any, externalName string) {
 			if externalName != "" {
@@ -32,8 +27,14 @@ func IdentifierArgumentExternalName(field string) config.ExternalName {
 			return fmt.Sprint(value), nil
 		}),
 	)
-	// field is optional+computed, so keep it out of the config sent to
-	// Terraform; it is still set on the prior state via SetIdentifierArgumentFn.
+}
+
+// IdentifierArgumentExternalName is an external-name configuration for
+// plugin framework resources whose identifier is an optional+computed field.
+func IdentifierArgumentExternalName(field string) config.ExternalName {
+	en := IdentifierFieldExternalName(field)
+	// Terraform treats this field as the identifier even though it is optional
+	// and computed.
 	en.TFPluginFrameworkOptions.ComputedIdentifierAttributes = []string{field}
 	return en
 }
