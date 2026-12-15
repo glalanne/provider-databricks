@@ -68,6 +68,12 @@ Run code-generation pipeline:
 make generate
 ```
 
+The provider update workflow is manually triggered and targets `alpha`. It
+requires the `FORK_REPO_PAT` secret with permission to push to the provider
+fork. GitHub only offers manual dispatch after the workflow exists on the
+default branch. Existing incompatible fork branches are not overwritten.
+Test the fork preparation logic with `go test ./scripts`.
+
 Run against a Kubernetes cluster:
 
 ```console
