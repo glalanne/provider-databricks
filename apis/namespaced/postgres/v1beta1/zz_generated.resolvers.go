@@ -149,12 +149,34 @@ func (mg *PostgresDatabase) ResolveReferences(ctx context.Context, c client.Read
 	}
 	mg.Spec.ForProvider.Parent = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.ForProvider.ParentRef = rsp.ResolvedReference
+
+	if mg.Spec.ForProvider.Spec != nil {
+		{
+			m, l, err = apisresolver.GetManagedResource("postgres.databricks.m.crossplane.io", "v1beta1", "PostgresRole", "PostgresRoleList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Spec.Role),
+				Extract:      resource.ExtractParamPath("name", true),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.ForProvider.Spec.RoleRef,
+				Selector:     mg.Spec.ForProvider.Spec.RoleSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.ForProvider.Spec.Role")
+		}
+		mg.Spec.ForProvider.Spec.Role = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.ForProvider.Spec.RoleRef = rsp.ResolvedReference
+
+	}
 	{
 		m, l, err = apisresolver.GetManagedResource("postgres.databricks.m.crossplane.io", "v1beta1", "PostgresBranch", "PostgresBranchList")
 		if err != nil {
 			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
 		}
-
 		rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
 			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Parent),
 			Extract:      resource.ExtractParamPath("name", true),
@@ -169,6 +191,29 @@ func (mg *PostgresDatabase) ResolveReferences(ctx context.Context, c client.Read
 	}
 	mg.Spec.InitProvider.Parent = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.InitProvider.ParentRef = rsp.ResolvedReference
+
+	if mg.Spec.InitProvider.Spec != nil {
+		{
+			m, l, err = apisresolver.GetManagedResource("postgres.databricks.m.crossplane.io", "v1beta1", "PostgresRole", "PostgresRoleList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Spec.Role),
+				Extract:      resource.ExtractParamPath("name", true),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.InitProvider.Spec.RoleRef,
+				Selector:     mg.Spec.InitProvider.Spec.RoleSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.InitProvider.Spec.Role")
+		}
+		mg.Spec.InitProvider.Spec.Role = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.InitProvider.Spec.RoleRef = rsp.ResolvedReference
+
+	}
 
 	return nil
 }

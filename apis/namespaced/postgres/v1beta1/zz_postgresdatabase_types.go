@@ -139,7 +139,17 @@ type PostgresDatabaseSpecInitParameters struct {
 
 	// The name of the role that owns the database.
 	// Format: projects/{project_id}/branches/{branch_id}/roles/{role_id}
+	// +crossplane:generate:reference:type=github.com/glalanne/provider-databricks/apis/namespaced/postgres/v1beta1.PostgresRole
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",true)
 	Role *string `json:"role,omitempty" tf:"role,omitempty"`
+
+	// Reference to a PostgresRole in postgres to populate role.
+	// +kubebuilder:validation:Optional
+	RoleRef *v2.NamespacedReference `json:"roleRef,omitempty" tf:"-"`
+
+	// Selector for a PostgresRole in postgres to populate role.
+	// +kubebuilder:validation:Optional
+	RoleSelector *v2.NamespacedSelector `json:"roleSelector,omitempty" tf:"-"`
 }
 
 type PostgresDatabaseSpecObservation struct {
@@ -160,8 +170,18 @@ type PostgresDatabaseSpecParameters struct {
 
 	// The name of the role that owns the database.
 	// Format: projects/{project_id}/branches/{branch_id}/roles/{role_id}
+	// +crossplane:generate:reference:type=github.com/glalanne/provider-databricks/apis/namespaced/postgres/v1beta1.PostgresRole
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",true)
 	// +kubebuilder:validation:Optional
-	Role *string `json:"role" tf:"role,omitempty"`
+	Role *string `json:"role,omitempty" tf:"role,omitempty"`
+
+	// Reference to a PostgresRole in postgres to populate role.
+	// +kubebuilder:validation:Optional
+	RoleRef *v2.NamespacedReference `json:"roleRef,omitempty" tf:"-"`
+
+	// Selector for a PostgresRole in postgres to populate role.
+	// +kubebuilder:validation:Optional
+	RoleSelector *v2.NamespacedSelector `json:"roleSelector,omitempty" tf:"-"`
 }
 
 type PostgresDatabaseStatusInitParameters struct {
@@ -196,7 +216,7 @@ type PostgresDatabaseStatusParameters struct {
 	// The name of the role that owns the database.
 	// Format: projects/{project_id}/branches/{branch_id}/roles/{role_id}
 	// +kubebuilder:validation:Optional
-	Role *string `json:"role,omitempty" tf:"role,omitempty"`
+	Role *string `json:"role" tf:"role,omitempty"`
 }
 
 // PostgresDatabaseSpec defines the desired state of PostgresDatabase

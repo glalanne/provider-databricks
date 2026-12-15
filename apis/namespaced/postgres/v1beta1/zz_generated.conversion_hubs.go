@@ -28,4 +28,7 @@ func (tr *PostgresProject) Hub() {}
 func (tr *PostgresRole) Hub() {}
 
 // Hub marks this type as a conversion hub.
+func (tr *PostgresSnapshotSchedule) Hub() {}
+
+// Hub marks this type as a conversion hub.
 func (tr *PostgresSyncedTable) Hub() {}

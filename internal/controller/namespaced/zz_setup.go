@@ -57,6 +57,7 @@ import (
 	postgresendpoint "github.com/glalanne/provider-databricks/internal/controller/namespaced/postgres/postgresendpoint"
 	postgresproject "github.com/glalanne/provider-databricks/internal/controller/namespaced/postgres/postgresproject"
 	postgresrole "github.com/glalanne/provider-databricks/internal/controller/namespaced/postgres/postgresrole"
+	postgressnapshotschedule "github.com/glalanne/provider-databricks/internal/controller/namespaced/postgres/postgressnapshotschedule"
 	postgressyncedtable "github.com/glalanne/provider-databricks/internal/controller/namespaced/postgres/postgressyncedtable"
 	providerconfig "github.com/glalanne/provider-databricks/internal/controller/namespaced/providerconfig"
 	accesscontrolruleset "github.com/glalanne/provider-databricks/internal/controller/namespaced/security/accesscontrolruleset"
@@ -203,6 +204,7 @@ func Setup(mgr ctrl.Manager, o controller.Options) error {
 		postgresendpoint.Setup,
 		postgresproject.Setup,
 		postgresrole.Setup,
+		postgressnapshotschedule.Setup,
 		postgressyncedtable.Setup,
 		providerconfig.Setup,
 		accesscontrolruleset.Setup,
@@ -355,6 +357,7 @@ func SetupGated(mgr ctrl.Manager, o controller.Options) error {
 		postgresendpoint.SetupGated,
 		postgresproject.SetupGated,
 		postgresrole.SetupGated,
+		postgressnapshotschedule.SetupGated,
 		postgressyncedtable.SetupGated,
 		providerconfig.SetupGated,
 		accesscontrolruleset.SetupGated,
@@ -506,6 +509,7 @@ func SetupWebhookWithManager(mgr ctrl.Manager) error {
 		postgresendpoint.SetupWebhookWithManager,
 		postgresproject.SetupWebhookWithManager,
 		postgresrole.SetupWebhookWithManager,
+		postgressnapshotschedule.SetupWebhookWithManager,
 		postgressyncedtable.SetupWebhookWithManager,
 		providerconfig.SetupWebhookWithManager,
 		accesscontrolruleset.SetupWebhookWithManager,
