@@ -5,8 +5,9 @@ import sys
 import glob
 from pathlib import Path
 
-# usage: version_diff.py <generated resource list> <base JSON schema path> <bumped JSON schema path>
-# example usage: version_diff.py config/generated.lst .work/schema.json.3.38.0 config/schema.json
+# This script fixes the documentation files in the specified directory 
+# by adding page_title and description headers if they are missing.
+# example usage: docs_fix.py
 if __name__ == "__main__":
     directory=".work/databricks/databricks/docs/resources"
     files=glob.glob(f"{directory}/*.md")
