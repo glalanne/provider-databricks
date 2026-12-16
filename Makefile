@@ -310,5 +310,9 @@ fmt:
 	@echo "✓ Formatting source code with golangci-lint ..."
 	@$(GOLANGCILINT) run --fix
 
-reviewable: reviewable
+# Reviewable target runs generate, lint, and test, then checks examples.
+reviewable:
+	@$(MAKE) generate
+	@$(MAKE) lint
+	@$(MAKE) test
 	@./scripts/check_examples.py package/crds examples

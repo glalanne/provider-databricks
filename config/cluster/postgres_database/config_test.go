@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/crossplane/upjet/v2/pkg/config"
+
 	cluster "github.com/glalanne/provider-databricks/apis/cluster/postgres/v1beta1"
 	namespaced "github.com/glalanne/provider-databricks/apis/namespaced/postgres/v1beta1"
 	namespacedconfig "github.com/glalanne/provider-databricks/config/namespaced/postgres_database"

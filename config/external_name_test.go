@@ -15,7 +15,7 @@ func TestPostgresExternalNameConfigs(t *testing.T) {
 		{resource: "databricks_postgres_database", field: "database_id", computed: true},
 		{resource: "databricks_postgres_catalog", field: "catalog_id"},
 		{resource: "databricks_postgres_cdf_config", field: "cdf_config_id", computed: true},
-		//{resource: "databricks_postgres_data_api", field: "name", computed: true},
+		// {resource: "databricks_postgres_data_api", field: "name", computed: true},
 		{resource: "databricks_postgres_snapshot_schedule", field: "name", computed: true},
 		{resource: "databricks_postgres_synced_table", field: "synced_table_id"},
 	}

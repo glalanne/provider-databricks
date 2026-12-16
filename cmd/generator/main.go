@@ -18,14 +18,14 @@ import (
 	"github.com/databricks/terraform-provider-databricks/xpprovider"
 
 	ujconfig "github.com/crossplane/upjet/v2/pkg/config"
+
 	"github.com/glalanne/provider-databricks/config"
 )
 
 func main() {
 	var (
-		app      = kingpin.New("generator", "Run Upjet code generation pipelines for provider-azure").DefaultEnvars()
-		repoRoot = app.Arg("repo-root", "Root directory for the provider repository").Required().String()
-		//skippedResourcesCSV   = app.Flag("skipped-resources-csv", "File path where a list of skipped (not-generated) Terraform resource names will be stored as a CSV").Envar("SKIPPED_RESOURCES_CSV").String()
+		app                   = kingpin.New("generator", "Run Upjet code generation pipelines for provider-azure").DefaultEnvars()
+		repoRoot              = app.Arg("repo-root", "Root directory for the provider repository").Required().String()
 		generatedResourceList = app.Flag("generated-resource-list", "File path where a list of the generated resources will be stored.").Envar("GENERATED_RESOURCE_LIST").Default("../config/generated.lst").String()
 	)
 	kingpin.MustParse(app.Parse(os.Args[1:]))
