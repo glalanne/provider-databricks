@@ -8,36 +8,36 @@ metadata:
   annotations:
     meta.upbound.io/example-id: postgres/v1beta1/postgresdatabase
   labels:
-    testing.upbound.io/example-name: databricks_postgres
-  name: databricks-postgres
+    testing.upbound.io/example-name: pg-test
+  name: pg-test-database-databricks-postgres
   namespace: upbound-system
 spec:
   forProvider:
-    databaseId: databricks-postgres
+    databaseId: my-db
     parentSelector:
       matchLabels:
-        testing.upbound.io/example-name: production
+        testing.upbound.io/example-name: pg-test
     replaceExisting: true
     spec:
-      postgresDatabase: databricks_postgres
-
+      postgresDatabase: my_db
+      role: projects/pg-test-automation/branches/dev/roles/jane-doe
 ---
 
 apiVersion: postgres.databricks.m.crossplane.io/v1beta1
 kind: PostgresBranch
 metadata:
   annotations:
-    meta.upbound.io/example-id: postgres/v1beta1/postgresdatabase
+    meta.upbound.io/example-id: postgres/v1beta1/postgresbranch
   labels:
-    testing.upbound.io/example-name: production
-  name: production
+    testing.upbound.io/example-name: pg-test
+  name: pg-test-branch-dev
   namespace: upbound-system
 spec:
   forProvider:
-    branchId: production
+    branchId: dev
     parentSelector:
       matchLabels:
-        testing.upbound.io/example-name: this
+        testing.upbound.io/example-name: pg-test
     replaceExisting: true
     spec:
       noExpiry: true
@@ -48,14 +48,14 @@ apiVersion: postgres.databricks.m.crossplane.io/v1beta1
 kind: PostgresProject
 metadata:
   annotations:
-    meta.upbound.io/example-id: postgres/v1beta1/postgresdatabase
+    meta.upbound.io/example-id: postgres/v1beta1/postgresproject
   labels:
-    testing.upbound.io/example-name: this
-  name: this
+    testing.upbound.io/example-name: pg-test
+  name: pg-test-project
   namespace: upbound-system
 spec:
   forProvider:
-    projectId: my-project
+    projectId: pg-test-automation
     spec:
-      displayName: My Project
+      displayName: My Application Test Project
       pgVersion: 17
