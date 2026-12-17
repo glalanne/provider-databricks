@@ -246,7 +246,7 @@ jobs:
           ./scripts/check_examples.py package/crds examples
 
   publish-artifacts:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: write
       actions: write
@@ -342,7 +342,7 @@ jobs:
         run: make publish CHANNEL=main VERSION=v${{ steps.semantic.outputs.new_release_version }}
 
   publish-artifacts-alpha:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: write
       actions: write
