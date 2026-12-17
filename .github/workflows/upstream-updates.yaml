@@ -1,0 +1,129 @@
+name: Update Upstream Terraform Provider Version
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-terraform-provider-version
+  cancel-in-progress: false
+
+jobs:
+  update-provider:
+    runs-on: ubuntu-latest
+    env:
+      BASE_BRANCH: alpha
+      UPSTREAM_REPO: databricks/terraform-provider-databricks
+      FORK_REPO: glalanne/terraform-provider-databricks
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout alpha
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: alpha
+          submodules: true
+          fetch-depth: 0
+
+      - name: Detect update
+        id: release
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=$(gh api "repos/${UPSTREAM_REPO}/releases/latest" --jq .tag_name)
+          current=$(sed -nE 's/^export[[:space:]]+TERRAFORM_PROVIDER_VERSION[[:space:]]*\?=[[:space:]]*([^[:space:]]+).*$/\1/p' Makefile)
+          bash scripts/check-provider-update.sh "$tag" "$current"
+
+      - name: Check existing update
+        id: existing
+        if: steps.release.outputs.update == 'true'
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch="chore/bump-databricks-provider-${VERSION}"
+          pr=$(gh pr list --base "$BASE_BRANCH" --head "$branch" --state open --json number --jq '.[0].number // empty')
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          if [[ -n "$pr" ]]; then
+            echo "PR #$pr already exists."
+            echo "create=false" >> "$GITHUB_OUTPUT"
+          else
+            remote_branch=$(git ls-remote --heads origin "refs/heads/$branch")
+            if [[ -n "$remote_branch" ]]; then
+              echo "Branch $branch already exists without an open PR; inspect it before retrying." >&2
+              exit 1
+            fi
+            echo "create=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check fork credentials
+        if: steps.existing.outputs.create == 'true'
+        env:
+          FORK_REPO_PAT: ${{ secrets.FORK_REPO_PAT }}
+        run: |
+          if [ -z "$FORK_REPO_PAT" ]; then
+            echo "Missing secret FORK_REPO_PAT." >&2
+            exit 1
+          fi
+
+      - name: Checkout provider fork
+        if: steps.existing.outputs.create == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: glalanne/terraform-provider-databricks
+          token: ${{ secrets.FORK_REPO_PAT }}
+          path: .work/upstream-fork
+          fetch-depth: 0
+
+      - name: Prepare fork
+        id: fork
+        if: steps.existing.outputs.create == 'true'
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        run: bash scripts/prepare-upstream-fork.sh .work/upstream-fork "https://github.com/${UPSTREAM_REPO}.git" "$RELEASE_TAG" hack/xpprovider.txt
+
+      - name: Setup Go
+        if: steps.existing.outputs.create == 'true'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+
+      - name: Update provider and generate
+        if: steps.existing.outputs.create == 'true'
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+          FORK_VERSION: ${{ steps.fork.outputs.pseudo_version }}
+          WORK_BRANCH: ${{ steps.existing.outputs.branch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git switch -c "$WORK_BRANCH"
+          sed -i -E "s|^(export[[:space:]]+TERRAFORM_PROVIDER_VERSION[[:space:]]*\\?=[[:space:]]*).*$|\\1${RELEASE_VERSION}|" Makefile
+          go mod edit -require="github.com/databricks/terraform-provider-databricks@${RELEASE_TAG}"
+          go mod edit -replace="github.com/databricks/terraform-provider-databricks=github.com/${FORK_REPO}@${FORK_VERSION}"
+          go mod tidy
+          go install golang.org/x/tools/cmd/goimports
+          make reviewable
+
+      - name: Commit and open PR
+        if: steps.existing.outputs.create == 'true'
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+          WORK_BRANCH: ${{ steps.existing.outputs.branch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Provider update produced no changes." >&2
+            exit 1
+          fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "chore: bump databricks terraform provider to ${RELEASE_TAG}"
+          git push origin "HEAD:refs/heads/${WORK_BRANCH}"
+          gh pr create --base "$BASE_BRANCH" --head "$WORK_BRANCH" \
+            --title "chore: bump databricks terraform provider to ${RELEASE_TAG}" \
+            --body "Updates the Databricks Terraform provider to ${RELEASE_TAG} and regenerates provider artifacts."
