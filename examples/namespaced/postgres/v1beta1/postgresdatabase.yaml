@@ -1,0 +1,61 @@
+# SPDX-FileCopyrightText: 2026 The Crossplane Authors <https://crossplane.io>
+#
+# SPDX-License-Identifier: CC0-1.0
+
+apiVersion: postgres.databricks.m.crossplane.io/v1beta1
+kind: PostgresDatabase
+metadata:
+  annotations:
+    meta.upbound.io/example-id: postgres/v1beta1/postgresdatabase
+  labels:
+    testing.upbound.io/example-name: pg-test
+  name: pg-test-database-databricks-postgres
+  namespace: upbound-system
+spec:
+  forProvider:
+    databaseId: my-db
+    parentSelector:
+      matchLabels:
+        testing.upbound.io/example-name: pg-test
+    replaceExisting: true
+    spec:
+      postgresDatabase: my_db
+      role: projects/pg-test-automation/branches/dev/roles/jane-doe
+---
+
+apiVersion: postgres.databricks.m.crossplane.io/v1beta1
+kind: PostgresBranch
+metadata:
+  annotations:
+    meta.upbound.io/example-id: postgres/v1beta1/postgresbranch
+  labels:
+    testing.upbound.io/example-name: pg-test
+  name: pg-test-branch-dev
+  namespace: upbound-system
+spec:
+  forProvider:
+    branchId: dev
+    parentSelector:
+      matchLabels:
+        testing.upbound.io/example-name: pg-test
+    replaceExisting: true
+    spec:
+      noExpiry: true
+
+---
+
+apiVersion: postgres.databricks.m.crossplane.io/v1beta1
+kind: PostgresProject
+metadata:
+  annotations:
+    meta.upbound.io/example-id: postgres/v1beta1/postgresproject
+  labels:
+    testing.upbound.io/example-name: pg-test
+  name: pg-test-project
+  namespace: upbound-system
+spec:
+  forProvider:
+    projectId: pg-test-automation
+    spec:
+      displayName: My Application Test Project
+      pgVersion: 17

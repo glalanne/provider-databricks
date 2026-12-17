@@ -2,6 +2,24 @@ package common
 
 import "testing"
 
+func TestIdentifierFieldExternalName(t *testing.T) {
+	en := IdentifierFieldExternalName("project_id")
+
+	base := map[string]any{"project_id": "original"}
+	en.SetIdentifierArgumentFn(base, "example-project")
+	if base["project_id"] != "example-project" {
+		t.Fatalf("project_id not set: %v", base)
+	}
+
+	got, err := en.GetExternalNameFn(map[string]any{"project_id": "example-project"})
+	if err != nil || got != "example-project" {
+		t.Fatalf("round trip: got %q, err %v", got, err)
+	}
+	if len(en.TFPluginFrameworkOptions.ComputedIdentifierAttributes) != 0 {
+		t.Fatalf("required identifier must not be marked computed: %v", en.TFPluginFrameworkOptions.ComputedIdentifierAttributes)
+	}
+}
+
 func TestIdentifierArgumentExternalName(t *testing.T) {
 	en := IdentifierArgumentExternalName("policy_id")
 

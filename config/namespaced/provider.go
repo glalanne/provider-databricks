@@ -100,6 +100,7 @@ import (
 	"github.com/glalanne/provider-databricks/config/namespaced/postgres_endpoint"
 	"github.com/glalanne/provider-databricks/config/namespaced/postgres_project"
 	"github.com/glalanne/provider-databricks/config/namespaced/postgres_role"
+	"github.com/glalanne/provider-databricks/config/namespaced/postgres_snapshot_schedule"
 	"github.com/glalanne/provider-databricks/config/namespaced/postgres_synced_table"
 	"github.com/glalanne/provider-databricks/config/namespaced/provider"
 	"github.com/glalanne/provider-databricks/config/namespaced/quality_monitor"
@@ -277,6 +278,7 @@ func init() {
 	ProviderConfiguration.AddConfig(budget_policy.Configure)
 	ProviderConfiguration.AddConfig(postgres_catalog.Configure)
 	ProviderConfiguration.AddConfig(postgres_database.Configure)
+	ProviderConfiguration.AddConfig(postgres_snapshot_schedule.Configure)
 	ProviderConfiguration.AddConfig(workspace_network_option.Configure)
 	ProviderConfiguration.AddConfig(knowledge_assistant_knowledge_source.Configure)
 	ProviderConfiguration.AddConfig(tag_policy.Configure)

@@ -71,6 +71,15 @@ func (l *PostgresRoleList) GetItems() []resource.Managed {
 	return items
 }
 
+// GetItems of this PostgresSnapshotScheduleList.
+func (l *PostgresSnapshotScheduleList) GetItems() []resource.Managed {
+	items := make([]resource.Managed, len(l.Items))
+	for i := range l.Items {
+		items[i] = &l.Items[i]
+	}
+	return items
+}
+
 // GetItems of this PostgresSyncedTableList.
 func (l *PostgresSyncedTableList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))
