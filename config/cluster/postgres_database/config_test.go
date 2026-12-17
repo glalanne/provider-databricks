@@ -12,7 +12,7 @@ import (
 	namespacedconfig "github.com/glalanne/provider-databricks/config/namespaced/postgres_database"
 )
 
-func TestPostgresDatabaseRoleIsRequiredInForProvider(t *testing.T) {
+func TestPostgresDatabaseRoleAcceptsReferences(t *testing.T) {
 	for name, typ := range map[string]reflect.Type{
 		"cluster":    reflect.TypeOf(cluster.PostgresDatabaseSpecParameters{}),
 		"namespaced": reflect.TypeOf(namespaced.PostgresDatabaseSpecParameters{}),
@@ -22,14 +22,36 @@ func TestPostgresDatabaseRoleIsRequiredInForProvider(t *testing.T) {
 			if !ok {
 				t.Fatal("role field not found")
 			}
-			if got := field.Tag.Get("json"); got != "role" {
-				t.Fatalf("role JSON tag = %q, want mandatory tag \"role\"", got)
+			if got := field.Tag.Get("json"); got != "role,omitempty" {
+				t.Fatalf("role JSON tag = %q, want optional role for reference resolution", got)
+			}
+			for _, name := range []string{"RoleRef", "RoleSelector"} {
+				if _, ok := typ.FieldByName(name); !ok {
+					t.Errorf("%s field not found", name)
+				}
 			}
 		})
 	}
 }
 
-func TestPostgresDatabaseRoleMarkedRequiredByConfigurators(t *testing.T) {
+func TestPostgresDatabaseStatusRoleIsOptional(t *testing.T) {
+	for name, typ := range map[string]reflect.Type{
+		"cluster":    reflect.TypeOf(cluster.PostgresDatabaseStatusParameters{}),
+		"namespaced": reflect.TypeOf(namespaced.PostgresDatabaseStatusParameters{}),
+	} {
+		t.Run(name, func(t *testing.T) {
+			field, ok := typ.FieldByName("Role")
+			if !ok {
+				t.Fatal("status role field not found")
+			}
+			if got := field.Tag.Get("json"); got != "role,omitempty" {
+				t.Fatalf("status role JSON tag = %q, want optional role", got)
+			}
+		})
+	}
+}
+
+func TestPostgresDatabaseReferencesConfigured(t *testing.T) {
 	for name, configure := range map[string]func(*config.Provider){
 		"cluster":    Configure,
 		"namespaced": namespacedconfig.Configure,
@@ -41,8 +63,8 @@ func TestPostgresDatabaseRoleMarkedRequiredByConfigurators(t *testing.T) {
 			p.Resources["databricks_postgres_database"] = r
 			configure(p)
 			p.ConfigureResources()
-			if !slices.Contains(r.RequiredFields(), "role") {
-				t.Fatalf("role must be marked required by config, got %v", r.RequiredFields())
+			if slices.Contains(r.RequiredFields(), "role") {
+				t.Fatalf("role must not be globally marked required, got %v", r.RequiredFields())
 			}
 			for _, tc := range []struct {
 				path          string

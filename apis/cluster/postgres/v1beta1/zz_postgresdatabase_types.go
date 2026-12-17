@@ -216,7 +216,7 @@ type PostgresDatabaseStatusParameters struct {
 	// The name of the role that owns the database.
 	// Format: projects/{project_id}/branches/{branch_id}/roles/{role_id}
 	// +kubebuilder:validation:Optional
-	Role *string `json:"role" tf:"role,omitempty"`
+	Role *string `json:"role,omitempty" tf:"role,omitempty"`
 }
 
 // PostgresDatabaseSpec defines the desired state of PostgresDatabase
